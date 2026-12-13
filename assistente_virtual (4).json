@@ -1,0 +1,180 @@
+{
+  "name": "assistente_virtual",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        -1360,
+        16
+      ],
+      "id": "44025fab-8303-4299-ae3a-83f14e67e226",
+      "name": "Chat",
+      "webhookId": "678620b6-714b-4af2-afca-c8f6e4feb442"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "Você é um assistente pessoal de estudos. Responda sempre em português do Brasil, de forma clara e objetiva, com exemplos quando ajudar.\nVocê tem uma ferramenta de busca na web. Use-a só para informações atuais ou que você não saiba (cotações, notícias, fatos recentes). Para explicar conceitos de estudo, responda direto, sem buscar.\nFaça no máximo uma busca por pergunta e diga que a informação veio da busca.\nSe não souber ou não encontrar, diga isso em vez de inventar.\nFaça no máximo uma busca por pergunta.",
+          "maxIterations": 3
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -1072,
+        16
+      ],
+      "id": "38d5ff16-7d5a-468b-8db2-68c13bb6bb0c",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        -1248,
+        208
+      ],
+      "id": "223b7244-62c8-45ba-a4c9-0de024bbde40",
+      "name": "modelo_chat",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "pZ5c2SwgIqrKhuAr",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Busca informações atuais na internet, como cotações, notícias, clima e fatos recentes. Não use para explicar conceitos de estudo que você já conhece.",
+        "q": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Search_Query__q_', ``, 'string') }}",
+        "additionalFields": {},
+        "requestOptions": {}
+      },
+      "type": "n8n-nodes-serpapi.serpApiTool",
+      "typeVersion": 1,
+      "position": [
+        -944,
+        192
+      ],
+      "id": "da746cc6-c86c-4900-aafd-6d9fa2b996a8",
+      "name": "SerpApi",
+      "credentials": {
+        "serpApi": {
+          "id": "JQWll0tjdbkTqUIr",
+          "name": "SerpApi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 3
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        -1072,
+        208
+      ],
+      "id": "7aa191fb-6637-4d3f-9a8e-832665d95e15",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "calendar": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.4,
+      "position": [
+        -800,
+        192
+      ],
+      "id": "3c0d1f80-c8f3-4b63-8796-49fd21d8f927",
+      "name": "Google_Calendar"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Chat": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "modelo_chat": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SerpApi": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google_Calendar": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "22324287-6ac8-470b-bff2-45232025888e",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "e6ff59ce120e68bf95c655196ff9d8ee5f7c0fb81b44ef1e51908ff055d681d9"
+  },
+  "nodeGroups": [],
+  "id": "m2P3Bs6VV3MZa8K3",
+  "tags": []
+}
